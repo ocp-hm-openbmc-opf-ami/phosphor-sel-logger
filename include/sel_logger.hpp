@@ -46,7 +46,7 @@ static constexpr const char* selLogPath =
 static constexpr const char* selLogIntf =
     "xyz.openbmc_project.Logging.Settings";
 static constexpr int maxSELEntries = 2000;
-static bool maxSELEntriesReached = false;
+[[maybe_unused]] static bool maxSELEntriesReached = false;
 #else
 constexpr const char* informationalLevel =
     "xyz.openbmc_project.Logging.Entry.Level.Informational";

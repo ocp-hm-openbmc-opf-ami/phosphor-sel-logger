@@ -72,7 +72,12 @@ void hostErrorEventMonitor(std::shared_ptr<sdbusplus::asio::connection> conn,
     uint8_t selType = (msgInterface.ends_with("ThermalTrip")) ? 0x01 : 0x00;
 
     std::vector<uint8_t> selData{selType, 0xff, 0xff};
+#ifdef SEL_LOGGER_SEND_TO_LOGGING_SERVICE
+    selAddSystemRecord(conn, message, objectPath, selData, assert, selBMCGenID,
+                       AdditionalData{});
+#else
     selAddSystemRecord(conn, message, objectPath, selData, assert, selBMCGenID);
+#endif
 }
 
 inline static void startHostErrorEventMonitor(
