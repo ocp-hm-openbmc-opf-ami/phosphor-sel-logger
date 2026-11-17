@@ -598,7 +598,8 @@ static uint16_t selAddSystemRecord(
         }
     }
 
-    doPefTask(conn, path, assert, recordId, selData, message, sensorType);
+    doPefTask(conn, path, assert, recordId, selData, genId, message,
+              sensorType);
 #ifndef SEL_LOGGER_SEND_TO_LOGGING_SERVICE
     return recordId;
 #endif
