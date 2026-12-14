@@ -262,6 +262,36 @@ TEST(GetSensorAttributesTest, ExtremeWideRange_ReturnsFalseOrProducesValidM)
     // If it returned false, that is also acceptable behaviour
 }
 
+TEST(GetSensorAttributesTest, OffsetBeyondExponentRange_ReturnsFalse)
+{
+    // Range of 255 gives M=1 but the huge positive minimum needs a B far
+    // outside what a 10-bit base and 4-bit exponent can represent.
+    int16_t mValue = 0;
+    int8_t rExp = 0;
+    int16_t bValue = 0;
+    int8_t bExp = 0;
+    bool bSigned = true;
+
+    bool ok = ipmi::getSensorAttributes(1.0e11 + 255.0, 1.0e11, mValue, rExp,
+                                        bValue, bExp, bSigned);
+    EXPECT_FALSE(ok);
+    EXPECT_FALSE(bSigned);
+}
+
+TEST(GetSensorAttributesTest, NegativeOffsetBeyondExponentRange_ReturnsFalse)
+{
+    int16_t mValue = 0;
+    int8_t rExp = 0;
+    int16_t bValue = 0;
+    int8_t bExp = 0;
+    bool bSigned = false;
+
+    bool ok = ipmi::getSensorAttributes(-1.0e11 + 255.0, -1.0e11, mValue, rExp,
+                                        bValue, bExp, bSigned);
+    EXPECT_FALSE(ok);
+    EXPECT_TRUE(bSigned);
+}
+
 TEST(GetSensorAttributesTest, TinyRange_ReturnsFalseWhenMultiplierUnderflows)
 {
     // Range so tiny that M rounds to zero → must return false
