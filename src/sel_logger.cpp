@@ -360,7 +360,7 @@ void clearSelLogFiles()
 #endif
 
 #ifndef SEL_LOGGER_SEND_TO_LOGGING_SERVICE
-static bool isLinearSELPolicy()
+[[maybe_unused]] static bool isLinearSELPolicy()
 {
     auto bus = sdbusplus::bus::new_default();
 
@@ -402,7 +402,7 @@ static bool isLinearSELPolicy()
     }
 }
 
-static uint16_t getEntryCount()
+[[maybe_unused]] static uint16_t getEntryCount()
 {
     uint16_t entryCount = 0;
     // Loop through the directory looking for ipmi_sel log files
@@ -598,7 +598,11 @@ static uint16_t selAddSystemRecord(
         }
     }
 
-    doPefTask(conn, path, assert, recordId, selData, message, sensorType);
+    doPefTask(conn, path, assert, recordId, selData, genId, message,
+              sensorType);
+#ifndef SEL_LOGGER_SEND_TO_LOGGING_SERVICE
+    return recordId;
+#endif
 }
 
 static uint16_t selAddOemRecord(

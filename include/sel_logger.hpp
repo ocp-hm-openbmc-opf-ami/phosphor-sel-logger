@@ -46,7 +46,7 @@ static constexpr const char* selLogPath =
 static constexpr const char* selLogIntf =
     "xyz.openbmc_project.Logging.Settings";
 static constexpr int maxSELEntries = 2000;
-static bool maxSELEntriesReached = false;
+[[maybe_unused]] static bool maxSELEntriesReached = false;
 #else
 constexpr const char* informationalLevel =
     "xyz.openbmc_project.Logging.Entry.Level.Informational";
@@ -108,7 +108,8 @@ static bool isValidSensorType(uint8_t senType)
 static void doPefTask(
     std::shared_ptr<sdbusplus::asio::connection> conn, const std::string& path,
     bool assert, const uint16_t& recordId, const std::vector<uint8_t>& selData,
-    const std::string& message, const std::optional<uint8_t> addSenType)
+    const uint16_t& genId, const std::string& message,
+    const std::optional<uint8_t> addSenType)
 {
     // Assign default values if none are provided
     uint8_t senNum = 0xff;
@@ -166,7 +167,7 @@ static void doPefTask(
     auto startPefTask =
         conn->new_method_call(pefService, pefObjPath, pefIface, pefTaskMethod);
     startPefTask.append(static_cast<uint16_t>(recordId), sentype, senNum,
-                        evtype, selData[0], selData[1], selData[2], selBMCGenID,
+                        evtype, selData[0], selData[1], selData[2], genId,
                         message.c_str());
     try
     {

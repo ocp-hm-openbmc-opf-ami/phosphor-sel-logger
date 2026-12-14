@@ -91,3 +91,64 @@ test_sel_logger_utils_exe = executable(
   link_args: ['-lstdc++fs'],
 )
 test('unit_test_sel_logger_utils', test_sel_logger_utils_exe)
+
+# ── test_event_monitors ──────────────────────────────────────────────────────
+# D-Bus signal monitors and doPefTask(), driven through a private dbus-daemon.
+# selAddSystemRecord() is supplied by the test, so src/sel_logger.cpp is not
+# linked.
+test_event_monitors_exe = executable(
+  'test_event_monitors',
+  [
+    'test_main.cpp',
+    'test_event_monitors.cpp',
+  ],
+  include_directories: include_directories('../include'),
+  dependencies: [
+    gtest_dep,
+    gmock_dep,
+    sdbusplus_dep,
+    phosphor_logging_dep,
+    intel_ipmi_oem_dep,
+    phosphor_host_ipmid_dep,
+    dependency('boost'),
+    dependency('libsystemd'),
+    dependency('threads'),
+  ],
+  cpp_args: test_cpp_args,
+  link_args: ['-lstdc++fs'],
+)
+test('unit_test_event_monitors', test_event_monitors_exe, timeout: 300)
+
+# ── test_sel_logger_src ──────────────────────────────────────────────────────
+# src/sel_logger.cpp is #included by the test with main() renamed, built with
+# the SEL-delete and monitor features enabled.
+test_sel_logger_src_exe = executable(
+  'test_sel_logger_src',
+  [
+    'test_main.cpp',
+    'test_sel_logger_main_src.cpp',
+  ],
+  include_directories: include_directories('../include'),
+  dependencies: [
+    gtest_dep,
+    gmock_dep,
+    sdbusplus_dep,
+    phosphor_logging_dep,
+    intel_ipmi_oem_dep,
+    phosphor_host_ipmid_dep,
+    dependency('boost'),
+    dependency('libsystemd'),
+    dependency('threads'),
+  ],
+  cpp_args: test_cpp_args + [
+    '-DSEL_LOGGER_ENABLE_SEL_DELETE',
+    '-DSEL_LOGGER_MONITOR_THRESHOLD_EVENTS',
+    '-DREDFISH_LOG_MONITOR_PULSE_EVENTS',
+    '-DSEL_LOGGER_MONITOR_WATCHDOG_EVENTS',
+    '-DSEL_LOGGER_MONITOR_THRESHOLD_ALARM_EVENTS',
+    '-DSEL_LOGGER_MONITOR_HOST_ERROR_EVENTS',
+    '-DSEL_LOGGER_LOG_CRASH',
+  ],
+  link_args: ['-lstdc++fs'],
+)
+test('unit_test_sel_logger_src', test_sel_logger_src_exe, timeout: 120)

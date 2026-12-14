@@ -401,7 +401,7 @@ inline static sdbusplus::bus::match_t startThresholdAssertMonitor(
             {
                 conn->call(AddToLog);
                 doPefTask(conn, msg.get_path(), assert, recordId, eventData,
-                          journalMsg, std::nullopt);
+                          selBMCGenID, journalMsg, std::nullopt);
             }
             catch (const sdbusplus::exception_t& e)
             {
